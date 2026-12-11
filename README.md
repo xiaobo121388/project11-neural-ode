@@ -128,6 +128,17 @@ Packaging copies only the executables, notices and demo instructions.
 Slides 1 to 10 form the talk; slides 11 and 12 are Q&A appendices. Use the
 3-minute demonstration after the approximately 7-minute talk.
 
+## Contributors
+
+Team 11 wrote the project code collaboratively. The GitHub accounts below are
+listed alphabetically, not by commit count.
+
+- [@hhhc-lily](https://github.com/hhhc-lily)
+- [@liuliuliu666688](https://github.com/liuliuliu666688)
+- [@Moki-fit](https://github.com/Moki-fit) (Emission)
+- [@xiaobo121388](https://github.com/xiaobo121388)
+- [@xiazimeng](https://github.com/xiazimeng)
+
 ## Licenses
 
 Project code uses MIT. Vendored Lucide interface icons retain their ISC license
