@@ -108,3 +108,54 @@ fn cli_help_is_available_without_opening_a_window() {
         assert!(text.contains(command));
     }
 }
+
+#[test]
+fn invalid_reference_data_is_rejected_before_training() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut data = small_data();
+    let original = data.rows[1].clone();
+    data.rows[1].theta += 0.1;
+    data.save(temp.path()).unwrap();
+    assert!(
+        Dataset::load(temp.path())
+            .unwrap_err()
+            .to_string()
+            .contains("Discontinuous")
+    );
+    data.rows[1] = original;
+    data.rows.last_mut().unwrap().next_omega += 0.1;
+    data.save(temp.path()).unwrap();
+    assert!(
+        Dataset::load(temp.path())
+            .unwrap_err()
+            .to_string()
+            .contains("RK4 label")
+    );
+}
+
+#[test]
+fn published_models_reproduce_the_held_out_and_stress_results() {
+    let data = Dataset::generate(DataConfig::default()).unwrap();
+    let main = Model::from_json(include_str!("../models/main.json")).unwrap();
+    let tiny = Model::from_json(include_str!("../models/tiny.json")).unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let scores = evaluation::evaluate(&data, &main, Some(&tiny), temp.path()).unwrap();
+    assert_eq!(scores.test_samples, 6000);
+    assert!(scores.acceptance_passed);
+    let expected: serde_json::Value =
+        serde_json::from_str(include_str!("../results/evaluation.json")).unwrap();
+    let actual = serde_json::to_value(scores).unwrap();
+    for section in ["one_step", "rollouts"] {
+        let rows = actual[section].as_array().unwrap();
+        let reference = expected[section].as_array().unwrap();
+        assert_eq!(rows.len(), reference.len());
+        for (row, target) in rows.iter().zip(reference) {
+            assert_eq!(row["method"], target["method"]);
+            assert_eq!(row["trajectory"], target["trajectory"]);
+            for metric in ["theta_rmse", "omega_rmse"] {
+                let error = row[metric].as_f64().unwrap() - target[metric].as_f64().unwrap();
+                assert!(error.abs() < 1e-8, "{section} {metric} differs for {row}");
+            }
+        }
+    }
+}

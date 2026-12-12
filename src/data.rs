@@ -159,7 +159,8 @@ impl Dataset {
         Ok(())
     }
 
-    /// Load a dataset and reject inconsistent splits, time grids or invalid data.
+    /// Check trajectory continuity and recompute RK4 labels before training or evaluation.
+    /// Allow small platform-dependent differences in the floating-point solver.
     pub fn load(dir: &Path) -> Result<Self> {
         let config: DataConfig = serde_json::from_slice(&std::fs::read(dir.join("config.json"))?)?;
         config.validate()?;
@@ -186,6 +187,26 @@ impl Dataset {
                     .all(|v| v.is_finite()),
                 "Non-finite data"
             );
+            if i % config.steps == 0 {
+                ensure!(
+                    row.t == 0.0,
+                    "Missing initial time for trajectory {}",
+                    row.trajectory
+                );
+            } else {
+                ensure!(
+                    row.state() == rows[i - 1].next(),
+                    "Discontinuous trajectory at row {i}"
+                );
+            }
+            let expected = config.physics.reference_step(row.state());
+            for (label, reference) in row.next().into_iter().zip(expected) {
+                ensure!(
+                    reference.is_finite()
+                        && (label - reference).abs() <= 1e-12 * reference.abs().max(1.0),
+                    "RK4 label mismatch at row {i}"
+                );
+            }
         }
         Ok(Self { config, rows })
     }
