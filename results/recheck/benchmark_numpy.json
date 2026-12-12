@@ -1,0 +1,55 @@
+{
+  "implementation": "Python NumPy",
+  "epochs": 50,
+  "samples": 28000,
+  "batch_size": 128,
+  "learning_rate": 0.01,
+  "dtype": "float64",
+  "warmups": 1,
+  "repetitions": 5,
+  "threads": 1,
+  "backend": {
+    "name": "scipy-openblas",
+    "version": "0.3.30"
+  },
+  "median_seconds": 2.572311299998546,
+  "trials": [
+    {
+      "trial": 1,
+      "seconds": 2.572311299998546,
+      "final_loss": 0.0008122138387203973
+    },
+    {
+      "trial": 2,
+      "seconds": 2.1955140000063693,
+      "final_loss": 0.0008122138387203973
+    },
+    {
+      "trial": 3,
+      "seconds": 2.0211784999992233,
+      "final_loss": 0.0008122138387203973
+    },
+    {
+      "trial": 4,
+      "seconds": 2.9810694999905536,
+      "final_loss": 0.0008122138387203973
+    },
+    {
+      "trial": 5,
+      "seconds": 2.670968599995831,
+      "final_loss": 0.0008122138387203973
+    }
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "os": "Windows 11",
+    "architecture": "AMD64",
+    "cpu": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  }
+}

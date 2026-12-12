@@ -56,6 +56,20 @@ pub fn frames(model: &Model, initial: State, steps: usize) -> Result<Vec<Frame>>
     Ok(frames)
 }
 
+// Match the full-precision initial states in the published evaluation.
+const PRESETS: [State; 3] = [
+    [0.2924222948406301, 1.204495480883006],
+    [1.4007262261434965, -1.4430079496551134],
+    [2.5, 0.0],
+];
+
+/// Look up stored timestamps directly so that rounding cannot repeat a frame.
+fn frame_index(trace: &[Frame], time: f64) -> usize {
+    trace
+        .partition_point(|frame| frame.t <= time)
+        .saturating_sub(1)
+}
+
 struct Lab {
     models: Vec<(String, Model)>,
     selected: usize,
@@ -109,7 +123,7 @@ impl Lab {
         let mut app = Self {
             models,
             selected: 0,
-            initial: [0.29242229484062987, 1.2044954808830122],
+            initial: PRESETS[0],
             preset: 0,
             trace: Vec::new(),
             time: 0.0,
@@ -125,11 +139,7 @@ impl Lab {
         if !app.models.is_empty() {
             if let Some(capture) = &app.capture {
                 app.preset = capture.preset;
-                app.initial = match capture.preset {
-                    0 => app.initial,
-                    1 => [1.400726226143501, -1.443007949655112],
-                    _ => [2.5, 0.0],
-                };
+                app.initial = PRESETS[capture.preset];
                 if capture.tiny && app.models.len() > 1 {
                     app.selected = 1;
                 }
@@ -205,11 +215,7 @@ impl Lab {
             .show_ui(ui, |ui| {
                 for (i, name) in names.iter().enumerate().take(3) {
                     if ui.selectable_value(&mut self.preset, i, *name).changed() {
-                        self.initial = match i {
-                            0 => [0.29242229484062987, 1.2044954808830122],
-                            1 => [1.400726226143501, -1.443007949655112],
-                            _ => [2.5, 0.0],
-                        };
+                        self.initial = PRESETS[i];
                         changed = true;
                     }
                 }
@@ -281,7 +287,9 @@ impl Lab {
                 .clicked()
             {
                 self.running = false;
-                self.time = (self.time + self.models[self.selected].1.physics.dt).min(10.0);
+                if let Some(next) = self.trace.get(frame_index(&self.trace, self.time) + 1) {
+                    self.time = next.t.min(10.0);
+                }
             }
         });
         ui.label("Speed");
@@ -413,8 +421,7 @@ impl eframe::App for Lab {
                 ui.colored_label(ORANGE, error);
                 return;
             }
-            let index = ((self.time / self.models[self.selected].1.physics.dt).floor() as usize)
-                .min(self.trace.len() - 1);
+            let index = frame_index(&self.trace, self.time);
             let frame = self.trace[index];
             let rmse = (self
                 .trace
@@ -637,6 +644,16 @@ pub fn launch_with_capture(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn single_steps_visit_every_frame_in_order() {
+        let model = Model::from_json(include_str!("../models/main.json")).unwrap();
+        let trace = frames(&model, PRESETS[0], 500).unwrap();
+        for (i, frame) in trace.iter().enumerate() {
+            assert_eq!(frame_index(&trace, frame.t), i);
+            assert_eq!(frame_index(&trace, frame.t + 0.009), i);
+        }
+    }
+
     #[test]
     fn embedded_rollout_uses_only_its_own_previous_predictions() {
         let model = Model::from_json(include_str!("../models/main.json")).unwrap();

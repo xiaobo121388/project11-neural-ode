@@ -98,8 +98,7 @@ and exits; the delivered screenshots are not mockups.
 | models/ | Frozen main and baseline checkpoints |
 
 Generated data and benchmark_fixture are intentionally ignored by Git. Recreate
-them with generate and benchmark. The complete local delivery includes these
-inputs for convenience. scripts/summarize_results.py derives report-ready values
+them with generate and benchmark. scripts/summarize_results.py derives report-ready values
 from the raw files without changing training.
 
 ## Verification and Packaging
@@ -111,8 +110,8 @@ from the raw files without changing training.
     cargo doc --locked --no-deps
     ./scripts/package_windows.ps1
 
-The default suite has 13 unit tests and 3 integration tests. Core-only mode has
-12 unit tests and the same 3 integration tests. GitHub Actions runs Windows
+The default suite has 14 unit tests and 5 integration tests. Core-only mode has
+12 unit tests and the same 5 integration tests. GitHub Actions runs Windows
 checks, independent NumPy parity and publishes a WindowsDemo artifact.
 Packaging copies only the executables, notices and demo instructions.
 
@@ -120,13 +119,15 @@ Packaging copies only the executables, notices and demo instructions.
 
 - [English report, 12 pages](docs/Project11_Report.docx)
 - [English PowerPoint, 12 slides](docs/Project11_Presentation.pptx)
-- [Seven-minute English script and Chinese reference](docs/SPEAKER_NOTES_bilingual.md)
+- [English speaker script, demo cues and Q&A](docs/Project11_Speaker_Script.docx)
 - [Three-minute demo and bilingual Q&A](docs/DEMO_AND_QA_zh.md)
 - [Chinese setup and reading guide](docs/README_zh.md)
 - [Team roster and responsibilities](docs/TEAM_RECORD.md)
 
-Slides 1 to 10 form the talk; slides 11 and 12 are Q&A appendices. Use the
-3-minute demonstration after the approximately 7-minute talk.
+Use slides 1 to 10 for the talk. Switch to the desktop lab on slide 11 at
+about seven minutes. Return to slide 12 for the closing and questions.
+The slide notes include the full script. The second timing run on slide 9
+uses the independent measurements in results/recheck/.
 
 ## Contributors
 

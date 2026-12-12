@@ -11,9 +11,9 @@
 ## 材料阅读顺序
 
 1. 阅读 Project11_Report.docx，先理解状态、增量预测、MSE 梯度和数据划分。
-2. 打开 Project11_Presentation.pptx，主体 10 页，另外 2 页是提问附录。
-3. 对照 SPEAKER_NOTES_bilingual.md 排练英文讲解，目标总计约 7 分钟。
-4. 按 DEMO_AND_QA_zh.md 排练 3 分钟演示和常见问题。
+2. 打开 Project11_Presentation.pptx，前 10 页讲解，第 11 页切换到演示程序，第 12 页总结和答疑。
+3. 对照 Project11_Speaker_Script.docx 排练全英文讲解，前 7 分钟讲解，后 3 分钟演示和收尾。
+4. 讲稿第 4 页列出现场操作，第 5 页附英文问答。
 5. 查看 TEAM_RECORD.md 中的组员名单，分工和截止日期可在确定后补充。
 
 ## 从源码运行
@@ -63,4 +63,4 @@ data 和 benchmark_fixture 被 Git 忽略，可以由命令重建；完整本地
 
 公开仓库为 xiaobo121388/project11-neural-ode。开发按功能分步提交，保留远程初始化历史。
 Windows CI 执行格式检查、单元/集成测试、无 GUI 核心测试、Clippy、Rustdoc、Release 构建和独立 NumPy 校验。
-当前 GUI 套件为 13 项单元测试加 3 项集成测试。
+当前 GUI 套件为 14 项单元测试加 5 项集成测试。
