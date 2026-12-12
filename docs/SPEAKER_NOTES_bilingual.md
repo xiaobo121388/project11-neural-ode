@@ -1,6 +1,6 @@
 # Team 11 English Presentation with Chinese Reference
 
-Main presentation: 7 minutes. Live demo: 3 minutes. Slides 11 and 12 are Q&A appendices.
+Archived notes for the previous deck. Use [the current English script](Project11_Speaker_Script.docx) for the final presentation.
 
 ## Slide 1 Neural Network from Scratch for ODE Solving
 
